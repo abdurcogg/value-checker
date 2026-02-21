@@ -1,0 +1,16 @@
+{
+  "name": "value-checker",
+  "version": "1.0.0",
+  "description": "Item Price & Rarity Manager",
+  "main": "app.js",
+  "scripts": {
+    "start": "npx serve .",
+    "android:init": "npx cap init",
+    "android:add": "npx cap add android",
+    "android:open": "npx cap open android",
+    "exe:start": "npx electron .",
+    "exe:build": "npx electron-builder"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

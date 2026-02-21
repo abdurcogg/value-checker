@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Value Checker</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- ═══════════════════ HEADER ═══════════════════ -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-wrap">
+        <span class="logo-icon">⚖️</span>
+        <div>
+          <h1 class="logo-title">Value Checker</h1>
+          <p class="logo-sub">Item Price & Rarity Manager</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search items..."/>
+        <button class="clear-search" id="clearSearch" title="Clear">✕</button>
+
+        <!-- Search Spotlight Dropdown -->
+        <div class="search-dropdown" id="searchDropdown">
+          <div class="search-dropdown-list" id="searchDropdownList"><!-- rendered by JS --></div>
+          <div class="search-dropdown-footer">
+            <span>Type to search</span>
+            <span class="search-esc-key">ESC</span><span> to close</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="value-range-wrap">
+        <label class="range-label">Value</label>
+        <input type="number" id="filterValueMin" class="filter-range-input" placeholder="Min" min="0" title="Min value filter"/>
+        <span class="range-sep">–</span>
+        <input type="number" id="filterValueMax" class="filter-range-input" placeholder="Max" min="0" title="Max value filter"/>
+      </div>
+      <select id="sortSelect" class="filter-select" title="Sort items">
+        <option value="default">Sort: Default</option>
+        <option value="name_asc">Name A→Z</option>
+        <option value="name_desc">Name Z→A</option>
+        <option value="value_asc">Value Low→High</option>
+        <option value="value_desc">Value High→Low</option>
+        <option value="price_asc">Price Low→High</option>
+        <option value="price_desc">Price High→Low</option>
+      </select>
+      <select id="filterCategory" class="filter-select" title="Filter by category">
+        <option value="">All Categories</option>
+        <!-- populated by JS -->
+      </select>
+      <button class="btn-rmt" id="btnRmt" title="Toggle RMT Mode">
+        <img src="assets/rmtmode.png" alt="RMT Mode" id="rmtIcon" class="rmt-icon rmt-off"/>
+        <span id="rmtLabel">RMT Off</span>
+      </button>
+      <!-- Editor login button -->
+      <button class="btn-editor-login" id="btnEditorLogin" title="Login as Editor">
+        🔑 <span id="editorLoginLabel">Editor Login</span>
+      </button>
+      <button class="btn-add editor-only" id="btnAdd" style="display:none">
+        <span>+</span> Add Item
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════ TRADE TAB (Compare Mode) ═══════════════════ -->
+  <div class="trade-bar" id="compareBar">
+    <!-- Header: values + win badge + ratio bar -->
+    <div class="trade-header">
+      <span class="trade-val trade-val-left" id="tradeValLeft">0</span>
+      <div class="trade-win-badge" id="tradeWinBadge">— TRADE —</div>
+      <span class="trade-val trade-val-right" id="tradeValRight">0</span>
+    </div>
+    <div class="trade-ratio-bar">
+      <div class="ratio-seg ratio-offer" id="ratioOffer"></div>
+      <div class="ratio-seg ratio-wants" id="ratioWants"></div>
+    </div>
+    <!-- Two sides -->
+    <div class="trade-body">
+      <div class="trade-side">
+        <span class="trade-side-label">OFFERING</span>
+        <div class="trade-slots" id="offeringSlots"><!-- rendered by JS --></div>
+      </div>
+      <div class="trade-side wants-side">
+        <span class="trade-side-label wants-label">WANTS</span>
+        <div class="trade-slots" id="wantsSlots"><!-- rendered by JS --></div>
+      </div>
+    </div>
+    <button class="btn-trade-clear" id="btnTradeClear">✕ Clear All</button>
+  </div>
+
+  <!-- ═══════════════════ ITEM GRID ═══════════════════ -->
+  <main class="app-main">
+    <div class="stats-bar">
+      <span id="itemCount">0 items</span>
+      <button class="btn-compare-toggle" id="btnCompareToggle">⚔️ Compare</button>
+    </div>
+    <div class="item-grid" id="itemGrid">
+      <!-- cards rendered by JS -->
+    </div>
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">📦</div>
+      <p>No items found.<br/>Click <strong>+ Add Item</strong> to get started.</p>
+    </div>
+  </main>
+
+  <!-- ═══════════════════ EDITOR LOGIN MODAL ═══════════════════ -->
+  <div class="modal-overlay" id="loginOverlay">
+    <div class="modal login-modal">
+      <div class="modal-header">
+        <h2>🔑 Editor Login</h2>
+        <button class="modal-close" id="loginClose">✕</button>
+      </div>
+      <div class="modal-body" style="gap:14px">
+        <p style="font-size:13px;color:var(--text-dim);margin:0">Login sebagai editor untuk mengelola item.</p>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" id="loginUsername" class="form-input" placeholder="Enter username" autocomplete="off"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="Enter password"/>
+        </div>
+        <div id="loginError" class="login-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-save" id="btnLoginSubmit">Login</button>
+        <button class="btn-cancel" id="btnLoginCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ TRADE ITEM SEARCH OVERLAY ═══════════════════ -->
+  <div class="modal-overlay" id="tradeSearchOverlay">
+    <div class="modal trade-search-modal">
+      <div class="modal-header">
+        <h2 id="tradeSearchTitle">Add to Offering</h2>
+        <button class="modal-close" id="tradeSearchClose">✕</button>
+      </div>
+      <div class="trade-search-body">
+        <div class="trade-search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="tradeSearchInput" class="form-input" placeholder="Search items..." autocomplete="off"/>
+        </div>
+        <div class="trade-search-results" id="tradeSearchResults"><!-- rendered by JS --></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ ADD / EDIT MODAL ═══════════════════ -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Item</h2>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Image Upload -->
+        <div class="img-upload-wrap">
+          <div class="img-preview-circle" id="imgPreview">
+            <img id="imgPreviewImg" src="" alt="Item Image"/>
+            <div class="img-overlay" id="imgOverlay">
+              <span>📷 Change</span>
+            </div>
+          </div>
+          <input type="file" id="imgInput" accept="image/*" class="hidden-input" title="Upload item image"/>
+          <p class="img-hint">Click image to change</p>
+        </div>
+
+        <!-- Fields -->
+        <div class="form-group">
+          <label>Item Name</label>
+          <input type="text" id="fieldName" class="form-input" placeholder="e.g. Evil Claws"/>
+        </div>
+
+        <div class="form-group">
+          <label for="fieldValue">Value (Angka)</label>
+          <div class="value-input-wrap">
+            <span class="value-prefix">#</span>
+            <input type="number" id="fieldValue" class="form-input value-input" placeholder="0" min="0" step="0.01"/>
+          </div>
+          <p class="value-hint">Masukkan nilai numerik item, contoh: 14</p>
+        </div>
+
+        <!-- Rupiah: RMT Mode only -->
+        <div class="form-group rmt-field">
+          <div class="rmt-field-badge">🔒 RMT Mode Only</div>
+          <label for="fieldRupiah">Harga (Rupiah)</label>
+          <div class="rupiah-input-wrap">
+            <span class="rupiah-prefix">Rp</span>
+            <input type="number" id="fieldRupiah" class="form-input rupiah-input" placeholder="0" min="0"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Catatan (Opsional)</label>
+          <textarea id="fieldNote" class="form-input form-textarea" placeholder="Drop info, how to get, etc..."></textarea>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label for="fieldCategory">Kategori</label>
+          <div class="category-input-wrap">
+            <span class="category-prefix">#</span>
+            <input type="text" id="fieldCategory" class="form-input category-input" placeholder="e.g. Skin" autocomplete="off" list="categoryList"/>
+            <datalist id="categoryList"><!-- populated by JS --></datalist>
+          </div>
+          <div class="category-chips" id="categoryChips"><!-- suggestion chips rendered by JS --></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary btn-delete" id="btnDeleteItem">🗑 Delete</button>
+        <div class="footer-right">
+          <button class="btn-secondary" id="btnCancel">Cancel</button>
+          <button class="btn-primary" id="btnSave">💾 Save Item</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ COMPARE PANEL ═══════════════════ -->
+  <div class="compare-overlay" id="compareOverlay">
+    <div class="compare-panel">
+      <div class="compare-panel-header">
+        <h2>⚔️ Item Comparison</h2>
+        <button class="modal-close" id="compareClose">✕</button>
+      </div>
+      <div class="compare-content" id="compareContent">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "appId": "com.valuechecker.app",
+  "appName": "Value Checker",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
